@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>翻牌小游戏</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5f5f5;padding:20px;font-family:Arial}
+.title{text-align:center;margin:20px 0;font-size:20px;font-weight:bold}
+.game{max-width:400px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{aspect-ratio:1/1;background:#409eff;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;cursor:pointer;position:relative}
+.card.flipped{background:#fff}
+.card img{width:100%;height:100%;object-fit:cover;display:none;border-radius:8px}
+.card.flipped img{display:block}
+.reset{display:none;margin:30px auto;padding:12px 24px;background:#409eff;color:#fff;border:none;border-radius:8px;font-size:16px}
+.reset.show{display:block}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:100}
+.modal.show{display:flex}
+.modal img{max-width:92%;max-height:92%}
+</style>
+</head>
+<body>
+
+<div class="title">6格翻牌小游戏</div>
+<div class="game" id="game"></div>
+<button class="reset" id="reset">重新开始</button>
+
+<div class="modal" id="modal">
+  <img id="bigImg">
+</div>
+
+<script>
+const game = document.getElementById('game');
+const reset = document.getElementById('reset');
+const modal = document.getElementById('modal');
+const bigImg = document.getElementById('bigImg');
+
+let total = 6;
+let flipped = 0;
+
+// 防缓存：每次都加载最新图片
+function getImg(i) {
+  return `card${i}.jpg?${+new Date()}`;
+}
+
+function init() {
+  flipped = 0;
+  reset.classList.remove('show');
+  game.innerHTML = '';
+
+  for(let i=1; i<=total; i++) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerText = '?';
+
+    const img = document.createElement('img');
+    img.src = getImg(i);
+    card.appendChild(img);
+
+    // 翻牌
+    card.onclick = () => {
+      if(card.classList.contains('flipped')) return;
+      card.classList.add('flipped');
+      card.innerText = '';
+      card.appendChild(img);
+      flipped++;
+      if(flipped === total) reset.classList.add('show');
+    };
+
+    // 点击放大
+    img.onclick = (e) => {
+      e.stopPropagation();
+      bigImg.src = img.src;
+      modal.classList.add('show');
+    };
+
+    game.appendChild(card);
+  }
+}
+
+// 关闭放大
+modal.onclick = () => modal.classList.remove('show');
+reset.onclick = init;
+
+init();
+</script>
+</body>
+</html>

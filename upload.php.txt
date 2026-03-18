@@ -1,0 +1,17 @@
+<?php
+header('Content-Type:text/html;charset=utf-8');
+
+$files = ['c1','c2','c3','c4','c5','c6'];
+$names = ['card1.jpg','card2.jpg','card3.jpg','card4.jpg','card5.jpg','card6.jpg'];
+
+foreach($files as $k => $field){
+  if(isset($_FILES[$field]) && $_FILES[$field]['error'] === 0){
+    move_uploaded_file(
+      $_FILES[$field]['tmp_name'],
+      $names[$k]
+    );
+  }
+}
+
+echo "上传成功！<br><a href='index.html' target='_blank'>去游戏页</a>";
+?>
